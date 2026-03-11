@@ -1,0 +1,767 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sejal Shail | Product Designer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&amp;display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/2.0.0/iconify-icon.min.js"></script>
+    
+    <style>
+        :root {
+            --btn-bg: rgba(255, 255, 255, 0.7);
+            --btn-border: rgba(255, 255, 255, 0.9);
+        }
+        
+        body, html {
+            width: 100%;
+            background-color: #f7f9fa;
+            min-height: 150vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Fixed WebGL Background */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+        .glass-panel:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Chat Scrollbar */
+        .chat-scroll::-webkit-scrollbar { width: 5px; }
+        .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+        .chat-scroll::-webkit-scrollbar-thumb { background: rgba(203, 213, 225, 0.5); border-radius: 10px; }
+        .chat-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.8); }
+
+        /* Animations */
+        .marquee-track { display: flex; animation: marquee 30s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        
+        .card-floater { animation: float 6s ease-in-out infinite; will-change: transform; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        @keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 0.8; } 100% { transform: scale(1.1); opacity: 1; } }
+        
+        @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+        .animate-breathe { animation: breathe 6s ease-in-out infinite; }
+
+        @keyframes orbit-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes orbit-counter { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+        .animate-orbit-track { animation: orbit-spin 28s linear infinite; }
+        .animate-orbit-card { animation: orbit-counter 28s linear infinite; }
+
+        /* Timeline Specifics */
+        .tl-title, .tl-step { opacity: 0; transform: translateY(14px); filter: blur(6px); transition: opacity 900ms ease, transform 900ms ease, filter 900ms ease; will-change: opacity, transform, filter; }
+        .is-inview.tl-title, .tl-step.is-inview { opacity: 1; transform: translateY(0); filter: blur(0); }
+        .tl-spine { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; transform: translateX(-50%); background: rgba(226, 232, 240, 0.35); overflow: hidden; display: none; }
+        @media (min-width: 768px) { .tl-spine { display: block; } }
+        .tl-spine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(148, 163, 184, 0), rgba(148, 163, 184, 0.55), rgba(148, 163, 184, 0)); transform-origin: top; transform: scaleY(0); transition: transform 1300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .is-inview.tl-spine::after { transform: scaleY(1); }
+
+        /* Gallery scatter states */
+        .transition-spring { transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @media (min-width: 768px) {
+            #gallery-interaction:hover .card-scatter-1 { transform: translate(-130%, -100%) rotate(-4deg); opacity: 1; pointer-events: auto; }
+            #gallery-interaction:hover .card-scatter-2 { transform: translate(130%, -90%) rotate(3deg); opacity: 1; pointer-events: auto; }
+            #gallery-interaction:hover .card-scatter-3 { transform: translate(-110%, 100%) rotate(2deg); opacity: 1; pointer-events: auto; }
+            #gallery-interaction:hover .card-scatter-4 { transform: translate(110%, 95%) rotate(-3deg); opacity: 1; pointer-events: auto; }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-slate-200 text-slate-900">
+
+    <!-- Interactive WebGL Background -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Header -->
+    <header class="fixed top-4 left-0 w-full z-50 px-4 sm:px-6 pointer-events-none">
+        <div class="max-w-6xl mx-auto pointer-events-auto">
+            <div class="relative backdrop-blur-xl border shadow-sm rounded-full px-2 py-2 pl-6 flex items-center justify-between transition-all duration-500 hover:shadow-md bg-white/70 border-white/40 hover:bg-white/80">
+                <a href="#" class="flex items-center gap-2 group">
+                    <span class="font-normal tracking-tight text-sm uppercase hidden sm:block text-slate-800">Sejal Shail</span>
+                </a>
+                <nav class="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+                    <a href="#experience" class="px-4 py-2 text-xs font-medium text-slate-500 uppercase tracking-wider rounded-full transition-all hover:text-slate-900 hover:bg-white/60">Experience</a>
+                    <a href="#projects" class="px-4 py-2 text-xs font-medium text-slate-500 uppercase tracking-wider rounded-full transition-all hover:text-slate-900 hover:bg-white/60">Projects</a>
+                    <a href="#process" class="px-4 py-2 text-xs font-medium text-slate-500 uppercase tracking-wider rounded-full transition-all hover:text-slate-900 hover:bg-white/60">Process</a>
+                    <a href="#toolkit" class="px-4 py-2 text-xs font-medium text-slate-500 uppercase tracking-wider rounded-full transition-all hover:text-slate-900 hover:bg-white/60">Toolkit</a>
+                </nav>
+                <div class="flex items-center gap-2">
+                    <a href="#" class="hidden sm:inline-flex items-center justify-center px-6 py-2.5 text-xs font-medium uppercase tracking-widest rounded-full transition-all shadow-lg hover:-translate-y-0.5 text-white bg-slate-900 hover:bg-slate-800">Resume</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Section 1: Hero -->
+    <section class="relative w-full min-h-screen display flex items-center justify-center py-24 px-6 md:px-12">
+        <div class="grid grid-cols-1 lg:grid-cols-2 items-center gap-16 max-w-[1300px] w-full z-10">
+            <!-- Text Content -->
+            <div class="flex flex-col items-start pt-10 lg:pt-0">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs mb-8 backdrop-blur-sm bg-slate-200/50 border-slate-300/50 text-slate-600">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Available for Opportunities
+                </div>
+                <h1 class="text-5xl md:text-6xl lg:text-7xl font-medium text-primary tracking-tight leading-[1.05] mb-6">
+                    Designing systems<br>that bridge <span class="text-slate-400">human needs</span> &amp; reality.
+                </h1>
+                <p class="text-lg md:text-xl text-muted max-w-[520px] leading-relaxed mb-10 font-light">
+                    Product Designer and UX Researcher translating complex workflows into scalable, user-centered systems within constraint-heavy environments.
+                </p>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <button class="px-8 py-4 text-base font-medium text-primary border rounded-full backdrop-blur-md shadow-[0_15px_35px_rgba(0,0,0,0.04),inset_0_0_0_1px_rgba(255,255,255,0.5)] transition-all duration-400 hover:-translate-y-1 bg-white/70 border-white/90 hover:bg-white/95">
+                        View Selected Work
+                    </button>
+                    <button class="px-8 py-4 text-sm font-medium text-slate-500 transition-colors uppercase tracking-widest hover:text-slate-900">
+                        Contact Me
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3D Floating Device (Design System Visualization) -->
+            <div class="perspective-1400 flex justify-center items-center relative hidden md:flex">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[125%] h-[125%] rounded-full blur-[90px] -z-10 bg-slate-300/20"></div>
+                
+                <div class="card-floater relative w-[340px] h-[720px] transform-gpu transition-all duration-1000 hover:scale-[1.02]">
+                    <!-- Outer Body -->
+                    <div class="absolute inset-0 bg-[#e2e8f0] rounded-[3.9rem] shadow-[25px_35px_65px_rgba(15,23,42,0.15),inset_-6px_-6px_16px_rgba(15,23,42,0.08),inset_6px_6px_16px_rgba(255,255,255,0.95)] border-[5px] border-[#f1f5f9] z-0"></div>
+                    
+                    <!-- Screen -->
+                    <div class="absolute inset-x-[10px] top-[10px] bottom-[10px] bg-[#f8f9fb] rounded-[3.25rem] overflow-hidden flex flex-col z-10 border border-slate-200/70">
+                        <!-- Top Bar -->
+                        <div class="h-14 w-full pt-4 px-8 flex justify-between items-center text-xs font-medium bg-[#f8f9fb] text-slate-800">
+                            <span class="tracking-tight">9:41</span>
+                            <div class="flex gap-1.5 items-center opacity-80">
+                                <iconify-icon icon="solar:wifi-linear" width="14" height="14" stroke-width="1.5"></iconify-icon>
+                                <iconify-icon icon="solar:battery-charge-linear" width="16" height="16" stroke-width="1.5"></iconify-icon>
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="flex-1 px-4 pt-2 pb-10 flex flex-col gap-3 overflow-hidden bg-gradient-to-br from-[#f8f9fb] to-[#e2e8f0]/30">
+                            <div class="mb-2 ml-1">
+                                <h2 class="text-2xl font-medium tracking-tight text-slate-800">Design System</h2>
+                                <p class="text-xs text-slate-500 font-normal mt-1">Components synchronized</p>
+                            </div>
+
+                            <!-- Score Card -->
+                            <div class="backdrop-blur-md rounded-2xl shadow-sm p-4 flex items-center justify-between border group transition-all hover:-translate-y-1 bg-white/90 border-slate-100/80">
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-xs font-medium uppercase tracking-widest text-slate-400">Usability Score</span>
+                                    <span class="text-3xl font-medium tracking-tight mt-1 text-slate-800">98.5<span class="text-base ml-px text-slate-400">%</span></span>
+                                </div>
+                                <div class="relative w-14 h-14 rounded-full flex items-center justify-center">
+                                    <svg class="absolute inset-0 w-full h-full -rotate-90 transition-transform duration-1000 group-hover:rotate-[360deg]" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="42" fill="none" stroke="#f1f5f9" stroke-width="8"></circle>
+                                        <circle cx="50" cy="50" r="42" fill="none" stroke="#0ea5e9" stroke-width="8" stroke-dasharray="264" stroke-dashoffset="15" stroke-linecap="round"></circle>
+                                    </svg>
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-sky-500 group-hover:scale-110 transition-transform bg-sky-50">
+                                        <iconify-icon icon="solar:user-check-linear" width="16" height="16" stroke-width="1.5"></iconify-icon>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Wireframe Chart -->
+                            <div class="backdrop-blur-md rounded-2xl p-4 flex flex-col border group transition-all hover:-translate-y-1 h-[168px] bg-white/90 border-slate-100/80">
+                                <div class="flex justify-between items-center mb-2">
+                                    <div class="flex items-center gap-1.5">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                                        <span class="text-xs font-medium tracking-widest uppercase text-slate-400">Task Success</span>
+                                    </div>
+                                    <div class="text-sm font-medium text-slate-800">94<span class="font-normal text-xs ml-0.5 text-slate-400">%</span></div>
+                                </div>
+                                <div class="flex-1 flex items-end gap-1 w-full pt-2 z-10">
+                                    <!-- Bars -->
+                                    <div class="flex-1 rounded-t-sm h-[30%] bg-slate-200"></div>
+                                    <div class="flex-1 rounded-t-sm h-[45%] bg-slate-300"></div>
+                                    <div class="flex-1 rounded-t-sm h-[35%] bg-slate-200"></div>
+                                    <div class="flex-1 rounded-t-sm h-[55%] bg-slate-300"></div>
+                                    <div class="flex-1 rounded-t-sm h-[75%] bg-slate-400"></div>
+                                    <div class="flex-1 rounded-t-sm h-[90%] relative bg-sky-400">
+                                        <div class="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-sky-500 border border-white"></div>
+                                    </div>
+                                    <div class="flex-1 rounded-t-sm h-[65%] bg-slate-300"></div>
+                                    <div class="flex-1 rounded-t-sm h-[45%] bg-slate-200"></div>
+                                </div>
+                                <div class="absolute inset-0 bg-[linear-gradient(rgba(241,245,249,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(241,245,249,0.6)_1px,transparent_1px)] bg-[size:14px_14px] opacity-60 pointer-events-none"></div>
+                            </div>
+
+                            <!-- A11y Toggle -->
+                            <div class="backdrop-blur-md rounded-2xl p-4 border flex flex-col justify-between group transition-all hover:-translate-y-1 flex-1 bg-white/90 border-slate-100/80">
+                                <div class="flex items-center justify-between z-10">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full flex items-center justify-center group-hover:rotate-12 transition-transform bg-slate-100 text-slate-600">
+                                            <iconify-icon icon="solar:eye-linear" width="16" height="16" stroke-width="1.5"></iconify-icon>
+                                        </div>
+                                        <div>
+                                            <h4 class="text-sm font-medium tracking-tight text-slate-800">Accessibility (WCAG)</h4>
+                                            <p class="text-xs text-emerald-500 font-normal mt-0.5">Pass • 0 Errors</p>
+                                        </div>
+                                    </div>
+                                    <div class="w-8 h-4 rounded-full relative shadow-inner bg-emerald-400">
+                                        <div class="absolute right-[2px] top-[2px] w-3 h-3 rounded-full bg-white"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="z-10 w-full relative">
+        
+        <!-- Embedded AI Chat Interface -->
+        <section class="w-full py-20 px-4 sm:px-6 border-b border-slate-200/30 bg-white/20 backdrop-blur-sm relative z-20">
+            <div class="max-w-[800px] mx-auto bg-white border border-slate-200/60 rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden flex flex-col h-[600px] sm:h-[650px]">
+                
+                <!-- Chat Header -->
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white/90 backdrop-blur-md z-10 shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 text-slate-600 border border-slate-200/50">
+                            <iconify-icon icon="solar:smart-speaker-minimalistic-linear" width="20" height="20" stroke-width="1.5"></iconify-icon>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-medium tracking-tight text-slate-800">Sejal's AI Assistant</h3>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <p class="text-xs text-slate-500 font-light tracking-wide">Ready to answer questions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat History Window -->
+                <div id="chat-window" class="flex-1 overflow-y-auto p-6 flex flex-col gap-6 scroll-smooth chat-scroll bg-slate-50/30">
+                    <!-- Initial Assistant Message -->
+                    <div class="flex gap-4 max-w-[85%] sm:max-w-[75%]">
+                        <div class="w-8 h-8 mt-1 rounded-full flex items-center justify-center shrink-0 bg-slate-100 text-slate-600 border border-slate-200/50">
+                            <iconify-icon icon="solar:smart-speaker-minimalistic-linear" width="16" height="16" stroke-width="1.5"></iconify-icon>
+                        </div>
+                        <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl rounded-tl-sm px-5 py-4 text-sm text-slate-700 leading-relaxed font-light">
+                            Hi there! I'm an AI trained on Sejal's portfolio and experience. Feel free to ask me about her design process, past projects, or technical skills. How can I help you today?
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input Area -->
+                <div class="p-4 sm:p-5 bg-white border-t border-slate-100 shrink-0">
+                    <div class="relative flex items-end gap-2 bg-slate-50/50 border border-slate-200 rounded-3xl p-1.5 transition-colors focus-within:border-slate-300 focus-within:bg-white focus-within:shadow-sm">
+                        <textarea id="ai-input" rows="1" class="w-full max-h-32 bg-transparent border-none focus:ring-0 resize-none py-2.5 px-4 text-sm text-slate-900 placeholder-slate-400 outline-none font-light" placeholder="Ask about her design process..."></textarea>
+                        <button id="ai-send" disabled="" class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all bg-slate-900 text-white hover:scale-105 disabled:opacity-40 disabled:hover:scale-100 disabled:cursor-not-allowed">
+                            <iconify-icon icon="solar:arrow-up-linear" width="20" height="20" stroke-width="1.5"></iconify-icon>
+                        </button>
+                    </div>
+                    <p class="text-center mt-3 text-xs text-slate-400 font-light">Press Enter to send, Shift + Enter for new line.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marquee / Tools -->
+        <section class="flex flex-col w-full max-w-[1400px] border-t mx-auto pt-16 pb-16 items-center justify-center overflow-hidden border-slate-200/40">
+            <p class="text-xs font-medium tracking-widest uppercase mb-10 px-6 text-center text-slate-400">Toolkit &amp; Ecosystem</p>
+            <div class="w-full relative flex items-center overflow-hidden" style="mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);">
+                <div class="marquee-track flex w-max gap-16 md:gap-24 pr-16 md:pr-24 text-2xl font-medium tracking-tight text-slate-400/60">
+                    <span class="transition-colors cursor-default hover:text-slate-800">Figma</span>
+                    <span class="transition-colors cursor-default hover:text-slate-800">Miro</span>
+                    <span class="transition-colors cursor-default hover:text-slate-800">Unity (XR)</span>
+                    <span class="transition-colors cursor-default hover:text-slate-800">Jira</span>
+                    <span class="transition-colors cursor-default hover:text-slate-800">HTML/CSS</span>
+                    <span class="transition-colors cursor-default hover:text-slate-800">Figma</span>
+                    <span class="transition-colors cursor-default hover:text-slate-800">Miro</span>
+                    <span class="transition-colors cursor-default hover:text-slate-800">Unity (XR)</span>
+                    <span class="transition-colors cursor-default hover:text-slate-800">Jira</span>
+                    <span class="transition-colors cursor-default hover:text-slate-800">HTML/CSS</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Experience (Bento Grid) -->
+        <section id="experience" class="max-w-[1400px] mx-auto pt-24 px-6 pb-24">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-medium tracking-tight mb-4 text-slate-900">Professional Experience</h2>
+                <p class="text-lg text-slate-500 max-w-2xl mx-auto font-light">Translating complex technical concepts into clear, user-centered narratives across diverse enterprise environments.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 min-h-[800px] gap-6">
+                <!-- Large Card 1 -->
+                <div class="glass-panel md:col-span-2 flex flex-col transition-all duration-700 group rounded-[2rem] p-8 md:p-10 justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 rounded-full blur-[60px] -z-10 group-hover:bg-slate-300/50 transition-colors bg-slate-200/50"></div>
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex border w-12 h-12 rounded-xl items-center justify-center backdrop-blur-sm bg-white/60 border-slate-200/50">
+                                <iconify-icon icon="solar:pen-new-square-linear" width="24" height="24" class="text-slate-600" stroke-width="1.5"></iconify-icon>
+                            </div>
+                            <span class="text-xs font-medium uppercase tracking-widest px-3 py-1 rounded-full border text-slate-400 bg-white/50 border-slate-200/50">2025 - Present</span>
+                        </div>
+                        <h3 class="text-3xl font-medium mb-2 tracking-tight text-slate-900">UI/UX Design Intern</h3>
+                        <p class="text-lg text-slate-500 font-light mb-6">eCloset</p>
+                        <ul class="space-y-3 font-light text-slate-600">
+                            <li class="flex gap-3"><iconify-icon icon="solar:alt-arrow-right-linear" width="20" height="20" class="mt-0.5 shrink-0 text-slate-400"></iconify-icon> Conduct user interviews to identify friction in onboarding and organization workflows.</li>
+                            <li class="flex gap-3"><iconify-icon icon="solar:alt-arrow-right-linear" width="20" height="20" class="mt-0.5 shrink-0 text-slate-400"></iconify-icon> Synthesize qualitative insights into prioritized design recommendations.</li>
+                            <li class="flex gap-3"><iconify-icon icon="solar:alt-arrow-right-linear" width="20" height="20" class="mt-0.5 shrink-0 text-slate-400"></iconify-icon> Design high-fidelity prototypes to improve task clarity and navigation.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Small Card 1 -->
+                <div class="glass-panel rounded-[2rem] p-8 flex flex-col justify-between transition-all duration-700 group">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex border w-12 h-12 rounded-xl items-center justify-center backdrop-blur-sm bg-white/60 border-slate-200/50">
+                                <iconify-icon icon="solar:server-square-linear" width="24" height="24" class="text-slate-600" stroke-width="1.5"></iconify-icon>
+                            </div>
+                            <span class="text-xs font-medium px-2 py-1 rounded-md border text-slate-400 bg-white/50 border-slate-200/50">2023</span>
+                        </div>
+                        <h3 class="text-xl font-medium mb-1 tracking-tight text-slate-900">Product &amp; Solutions</h3>
+                        <p class="text-sm text-slate-500 font-light mb-4">Hewlett Packard Enterprise</p>
+                        <p class="font-light text-sm leading-relaxed text-slate-600">Conducted stakeholder interviews to understand enterprise workflows. Translated complex technical concepts into clear narratives for demos.</p>
+                    </div>
+                </div>
+
+                <!-- Small Card 2 -->
+                <div class="glass-panel rounded-[2rem] p-8 flex flex-col justify-between transition-all duration-700 group">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex border w-12 h-12 rounded-xl items-center justify-center backdrop-blur-sm bg-white/60 border-slate-200/50">
+                                <iconify-icon icon="solar:users-group-rounded-linear" width="24" height="24" class="text-slate-600" stroke-width="1.5"></iconify-icon>
+                            </div>
+                            <span class="text-xs font-medium px-2 py-1 rounded-md border text-slate-400 bg-white/50 border-slate-200/50">2021</span>
+                        </div>
+                        <h3 class="text-xl font-medium mb-1 tracking-tight text-slate-900">Product Design Intern</h3>
+                        <p class="text-sm text-slate-500 font-light mb-4">GirlScript Foundation</p>
+                        <p class="font-light text-sm leading-relaxed text-slate-600">Conducted user research to identify pain points. Evaluated interaction flows to improve clarity and navigation efficiency.</p>
+                    </div>
+                </div>
+
+                <!-- Large Card 2 (Academic) -->
+                <div class="glass-panel md:col-span-2 flex flex-col transition-all duration-700 group rounded-[2rem] p-8 md:p-10 justify-between">
+                    <div class="flex items-start gap-6">
+                        <div class="flex w-16 h-16 rounded-full items-center justify-center shrink-0 bg-slate-200/50">
+                            <iconify-icon icon="solar:diploma-linear" width="28" height="28" class="text-slate-700" stroke-width="1.5"></iconify-icon>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-medium mb-2 tracking-tight text-slate-900">Academic Foundation</h3>
+                            <p class="text-slate-500 font-light mb-6 max-w-lg">Solidifying theoretical knowledge through rigorous academic programs and hands-on research.</p>
+                            
+                            <div class="space-y-4">
+                                <div class="relative pl-4 border-l-2 border-slate-300">
+                                    <h4 class="text-base font-medium text-slate-800">M.S. Human-Computer Interaction</h4>
+                                    <p class="text-sm text-slate-500 font-light">Iowa State University <span class="text-xs ml-2 uppercase tracking-wider text-slate-400">2024 - 2026</span></p>
+                                </div>
+                                <div class="relative pl-4 border-l-2 border-slate-200">
+                                    <h4 class="text-base font-medium text-slate-800">B.E. Electronics &amp; Telecom</h4>
+                                    <p class="text-sm text-slate-500 font-light">PCCOE, India <span class="text-xs ml-2 uppercase tracking-wider text-slate-400">2019 - 2023</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Process (Timeline) -->
+        <section id="process" class="py-32 overflow-hidden relative border-t bg-slate-50/50 border-slate-200/40">
+            <div class="max-w-6xl mx-auto px-6 relative z-20 text-center mb-20 tl-title">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium tracking-widest uppercase text-slate-500 shadow-sm bg-white/70 border-slate-200/70">
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Methodology
+                </div>
+                <h2 class="mt-6 text-4xl md:text-5xl font-medium tracking-tight text-slate-900">From ambiguity to clarity.</h2>
+                <p class="mt-4 text-lg text-slate-500 max-w-2xl mx-auto font-light">A systematic approach to uncovering human needs and designing functional, elegant solutions.</p>
+            </div>
+            
+            <div class="tl-spine"></div>
+            
+            <div class="max-w-5xl mx-auto px-6 relative z-10 flex flex-col gap-16 md:gap-32">
+                <!-- Phase 1 -->
+                <div class="tl-step group relative grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    <div class="absolute left-1/2 top-[3rem] -translate-x-1/2 hidden md:flex items-center justify-center z-20">
+                        <div class="w-12 h-12 rounded-full border shadow-sm flex items-center justify-center animate-breathe group-hover:scale-105 transition-transform bg-white border-slate-200">
+                            <iconify-icon icon="solar:minimalistic-magnifer-linear" width="20" height="20" class="text-slate-500" stroke-width="1.5"></iconify-icon>
+                        </div>
+                    </div>
+                    <div class="md:text-right md:pr-16">
+                        <div class="rounded-2xl p-8 border shadow-sm hover:shadow-md transition-shadow bg-white border-slate-100">
+                            <div class="text-xs font-medium tracking-widest uppercase mb-3 text-slate-400">Phase 01</div>
+                            <h3 class="text-2xl font-medium mb-3 tracking-tight text-slate-800">Discover &amp; Empathize</h3>
+                            <p class="text-slate-500 leading-relaxed font-light">Conducting mixed-method research, stakeholder interviews, and usability testing to uncover true user needs, workflows, and systemic constraints.</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:block"></div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="tl-step group relative grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    <div class="absolute left-1/2 top-[3rem] -translate-x-1/2 hidden md:flex items-center justify-center z-20">
+                        <div class="w-12 h-12 rounded-full border shadow-sm flex items-center justify-center animate-breathe group-hover:scale-105 transition-transform bg-white border-slate-200" style="animation-delay: 1s;">
+                            <iconify-icon icon="solar:layers-linear" width="20" height="20" class="text-slate-500" stroke-width="1.5"></iconify-icon>
+                        </div>
+                    </div>
+                    <div class="hidden md:block"></div>
+                    <div class="md:text-left md:pl-16">
+                        <div class="rounded-2xl p-8 border shadow-sm hover:shadow-md transition-shadow bg-white border-slate-100">
+                            <div class="text-xs font-medium tracking-widest uppercase mb-3 text-slate-400">Phase 02</div>
+                            <h3 class="text-2xl font-medium mb-3 tracking-tight text-slate-800">Synthesis &amp; Strategy</h3>
+                            <p class="text-slate-500 leading-relaxed font-light">Translating qualitative and quantitative insights into affinity maps, journey mappings, and actionable design strategies aligned with business goals.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="tl-step group relative grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    <div class="absolute left-1/2 top-[3rem] -translate-x-1/2 hidden md:flex items-center justify-center z-20">
+                        <div class="w-12 h-12 rounded-full border shadow-sm flex items-center justify-center animate-breathe group-hover:scale-105 transition-transform bg-white border-slate-200" style="animation-delay: 2s;">
+                            <iconify-icon icon="solar:pallete-2-linear" width="20" height="20" class="text-slate-500" stroke-width="1.5"></iconify-icon>
+                        </div>
+                    </div>
+                    <div class="md:text-right md:pr-16">
+                        <div class="rounded-2xl p-8 border shadow-sm hover:shadow-md transition-shadow bg-white border-slate-100">
+                            <div class="text-xs font-medium tracking-widest uppercase mb-3 text-slate-400">Phase 03</div>
+                            <h3 class="text-2xl font-medium mb-3 tracking-tight text-slate-800">Prototyping &amp; Testing</h3>
+                            <p class="text-slate-500 leading-relaxed font-light">Designing low to high-fidelity prototypes, establishing consistent design systems, and rigorously validating solutions with real users.</p>
+                        </div>
+                    </div>
+                    <div class="hidden md:block"></div>
+                </div>
+            </div>
+            
+            <script>
+                (function () {
+                    const section = document.getElementById("process");
+                    if (!section) return;
+                    const steps = Array.from(section.querySelectorAll(".tl-step"));
+                    const io = new IntersectionObserver((entries) => {
+                        entries.forEach((entry) => {
+                            if (!entry.isIntersecting) return;
+                            if (entry.target === section) { section.classList.add("is-inview"); return; }
+                            const el = entry.target;
+                            el.classList.add("is-inview");
+                            io.unobserve(el);
+                        });
+                    }, { threshold: 0.2 });
+                    io.observe(section);
+                    steps.forEach((s) => io.observe(s));
+                })();
+            </script>
+        </section>
+
+        <!-- Section: Skills (Orbital System) -->
+        <section id="toolkit" class="min-h-screen flex overflow-hidden py-32 relative items-center justify-center">
+            <div class="absolute top-24 left-1/2 -translate-x-1/2 text-center z-20 px-6">
+                <h2 class="text-4xl md:text-5xl font-medium tracking-tight mb-4 text-slate-900">System Capabilities</h2>
+                <p class="text-lg text-slate-500 font-light">Methods, tools, and domains synthesized into a unified workflow.</p>
+            </div>
+            
+            <div class="relative w-[700px] h-[700px] scale-[0.6] md:scale-90 lg:scale-100 flex items-center justify-center mt-16">
+                <!-- Center Node -->
+                <div class="relative z-10 w-32 h-32 rounded-full border shadow-lg flex items-center justify-center bg-white border-slate-200">
+                    <div class="absolute inset-0 rounded-full blur-xl bg-slate-100/50"></div>
+                    <span class="text-xs font-medium tracking-[0.3em] uppercase relative z-10 text-slate-800">SEJAL</span>
+                </div>
+
+                <!-- Orbit Track -->
+                <div class="absolute inset-0 rounded-full border animate-orbit-track border-slate-200/60">
+                    <!-- Top -->
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 flex items-center justify-center">
+                        <div class="animate-orbit-card w-full">
+                            <div class="backdrop-blur-md border p-4 rounded-2xl shadow-sm text-center bg-white/80 border-slate-200">
+                                <h3 class="text-sm font-medium mb-1 text-slate-800">Research</h3>
+                                <p class="text-xs text-slate-500 font-light">Generative, Evaluative, Usability</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right -->
+                    <div class="absolute top-1/2 right-0 translate-x-1/2 -translate-y-1/2 w-56 flex items-center justify-center">
+                        <div class="animate-orbit-card w-full">
+                            <div class="backdrop-blur-md border p-4 rounded-2xl shadow-sm text-center bg-white/80 border-slate-200">
+                                <h3 class="text-sm font-medium mb-1 text-slate-800">Design Focus</h3>
+                                <p class="text-xs text-slate-500 font-light">Interaction, Systems, A11y</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Bottom -->
+                    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-56 flex items-center justify-center">
+                        <div class="animate-orbit-card w-full">
+                            <div class="backdrop-blur-md border p-4 rounded-2xl shadow-sm text-center bg-white/80 border-slate-200">
+                                <h3 class="text-sm font-medium mb-1 text-slate-800">Toolkit</h3>
+                                <p class="text-xs text-slate-500 font-light">Figma, Unity, HTML/CSS</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Left -->
+                    <div class="absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 w-56 flex items-center justify-center">
+                        <div class="animate-orbit-card w-full">
+                            <div class="backdrop-blur-md border p-4 rounded-2xl shadow-sm text-center bg-white/80 border-slate-200">
+                                <h3 class="text-sm font-medium mb-1 text-slate-800">Domains</h3>
+                                <p class="text-xs text-slate-500 font-light">Enterprise, Healthcare, XR</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="absolute inset-[160px] border rounded-full border-slate-100"></div>
+            </div>
+        </section>
+
+        <!-- Section: Projects (Floating Gallery) -->
+        <section id="projects" class="py-32 relative overflow-hidden bg-slate-50/50">
+            <div class="relative z-10 max-w-3xl mx-auto text-center mb-20 px-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium tracking-widest uppercase text-slate-500 shadow-sm cursor-default mb-6 bg-white/80 border-slate-200/60">
+                    Selected Works
+                </div>
+                <h2 class="text-4xl md:text-5xl font-medium tracking-tight text-slate-900">Hover to explore.</h2>
+            </div>
+
+            <div id="gallery-interaction" class="relative z-10 w-full max-w-[1000px] h-[600px] mx-auto flex items-center justify-center perspective-1400 group cursor-pointer" onclick="this.classList.toggle('active')">
+                
+                <!-- Center Card -->
+                <div class="relative z-50 w-[320px] backdrop-blur-xl border rounded-[2rem] p-8 shadow-lg transition-all duration-500 group-hover:scale-105 group-hover:-translate-y-2 bg-white/80 border-white">
+                    <span class="text-xs font-medium tracking-widest uppercase mb-2 block text-slate-400">Healthcare</span>
+                    <h3 class="text-2xl font-medium tracking-tight mb-3 text-slate-900">Hospital Location Tracking</h3>
+                    <p class="text-sm text-slate-500 font-light leading-relaxed">Synthesized clinician interviews into interaction paths. Designed interfaces emphasizing minimal cognitive load, reducing lookup time by ~30%.</p>
+                </div>
+
+                <!-- Satellite 1 -->
+                <div class="card-scatter-1 absolute w-[280px] backdrop-blur-md border rounded-[2rem] p-6 shadow-md opacity-0 transition-all duration-700 transition-spring z-40 pointer-events-none group-hover:pointer-events-auto bg-white/70 border-white">
+                    <span class="text-xs font-medium tracking-widest uppercase mb-2 block text-slate-400">Ecommerce / A11y</span>
+                    <h4 class="text-lg font-medium tracking-tight mb-2 text-slate-800">Accessibility Research</h4>
+                    <p class="text-xs text-slate-500 font-light">Conducted interviews with visually impaired users, translating insights into actionable WCAG design recommendations.</p>
+                </div>
+
+                <!-- Satellite 2 -->
+                <div class="card-scatter-2 absolute w-[280px] backdrop-blur-md border rounded-[2rem] p-6 shadow-md opacity-0 transition-all duration-700 transition-spring z-30 pointer-events-none group-hover:pointer-events-auto bg-white/70 border-white">
+                    <span class="text-xs font-medium tracking-widest uppercase mb-2 block text-slate-400">XR / Unity</span>
+                    <h4 class="text-lg font-medium tracking-tight mb-2 text-slate-800">Pathic — MR UX</h4>
+                    <p class="text-xs text-slate-500 font-light">Designed immersive interactive interfaces supporting emotion labeling and perspective switching for empathy training.</p>
+                </div>
+
+                <!-- Satellite 3 -->
+                <div class="card-scatter-3 absolute w-[280px] backdrop-blur-md border rounded-[2rem] p-6 shadow-md opacity-0 transition-all duration-700 transition-spring z-20 pointer-events-none group-hover:pointer-events-auto bg-white/70 border-white">
+                    <span class="text-xs font-medium tracking-widest uppercase mb-2 block text-slate-400">Mobile UX</span>
+                    <h4 class="text-lg font-medium tracking-tight mb-2 text-slate-800">Open Plate App</h4>
+                    <p class="text-xs text-slate-500 font-light">Uncovered needs in mindful dining, resulting in tested high-fidelity narrative-driven prototypes.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Big Marquee -->
+        <section class="py-24 border-y overflow-hidden border-slate-200/50 bg-white/30">
+            <div class="marquee-track whitespace-nowrap" style="mask-image: linear-gradient(90deg, transparent, black 30%, black 60%, transparent);">
+                <span class="text-7xl md:text-9xl font-medium opacity-5 mx-12 tracking-tight uppercase text-slate-800">USER CENTERED</span>
+                <span class="text-7xl md:text-9xl font-medium opacity-5 mx-12 tracking-tight uppercase text-slate-800">SYSTEMS THINKING</span>
+                <span class="text-7xl md:text-9xl font-medium opacity-5 mx-12 tracking-tight uppercase text-slate-800">EMPATHY</span>
+            </div>
+        </section>
+
+        <!-- Section: Contact -->
+        <section class="max-w-[1200px] mx-auto px-6 py-32 text-center">
+            <h2 class="text-4xl md:text-5xl font-medium tracking-tight mb-6 text-slate-900">Let's build together.</h2>
+            <p class="text-lg text-slate-500 font-light max-w-xl mx-auto mb-12">I am currently available for full-time opportunities and freelance projects. Reach out to discuss how we can collaborate.</p>
+            
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                <a href="mailto:shailsej@iastate.edu" class="px-8 py-4 text-base font-medium rounded-full shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2 text-white bg-slate-900 hover:bg-slate-800">
+                    <iconify-icon icon="solar:letter-linear" width="20" height="20" stroke-width="1.5"></iconify-icon>
+                    shailsej@iastate.edu
+                </a>
+                <a href="#" class="px-8 py-4 text-base font-medium border rounded-full shadow-sm transition-all flex items-center gap-2 text-slate-700 bg-white border-slate-200 hover:bg-slate-50">
+                    <iconify-icon icon="solar:link-linear" width="20" height="20" stroke-width="1.5"></iconify-icon>
+                    LinkedIn Profile
+                </a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t pt-16 pb-8 border-slate-200">
+            <div class="max-w-[1400px] mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-medium tracking-tight uppercase text-slate-900">Sejal Shail</span>
+                </div>
+                <p class="text-xs text-slate-500 font-light">© 2024. Designed with intent <iconify-icon icon="solar:minimalistic-magnifer-linear" class="inline align-text-bottom"></iconify-icon></p>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- AI Chat Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatInput = document.getElementById('ai-input');
+            const chatSendBtn = document.getElementById('ai-send');
+            const chatWindow = document.getElementById('chat-window');
+
+            // Auto-resize input and handle button state
+            chatInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+                
+                if (this.value.trim() === '') {
+                    chatSendBtn.disabled = true;
+                } else {
+                    chatSendBtn.disabled = false;
+                }
+            });
+
+            // Handle pressing Enter to send (Shift+Enter for newline)
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!chatSendBtn.disabled) {
+                        handleSendMessage();
+                    }
+                }
+            });
+
+            chatSendBtn.addEventListener('click', handleSendMessage);
+
+            function handleSendMessage() {
+                const text = chatInput.value.trim();
+                if (!text) return;
+
+                // 1. Add User Message
+                appendMessage(text, true);
+
+                // 2. Reset Input
+                chatInput.value = '';
+                chatInput.style.height = 'auto';
+                chatSendBtn.disabled = true;
+
+                // 3. Simulate AI Response Delay
+                setTimeout(() => {
+                    const responses = [
+                        "That's a great point. Drawing from my experience at HPE, I found that simplifying complex workflows is key to enterprise user adoption.",
+                        "In my recent project on hospital tracking, focusing on reducing cognitive load was critical. Would you like to know more about the specific metrics we improved?",
+                        "I usually start with generative research to uncover those hidden constraints before moving into high-fidelity prototyping. It ensures the system is actually feasible."
+                    ];
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    appendMessage(randomResponse, false);
+                }, 1200);
+            }
+
+            function appendMessage(text, isUser) {
+                const msgWrapper = document.createElement('div');
+                msgWrapper.className = isUser 
+                    ? "flex gap-4 max-w-[85%] sm:max-w-[75%] self-end flex-row-reverse opacity-0 translate-y-4 transition-all duration-300 ease-out" 
+                    : "flex gap-4 max-w-[85%] sm:max-w-[75%] opacity-0 translate-y-4 transition-all duration-300 ease-out";
+                
+                const avatar = isUser 
+                    ? `<div class="w-8 h-8 mt-1 rounded-full flex items-center justify-center shrink-0 bg-slate-200 text-slate-600"><iconify-icon icon="solar:user-linear" width="16" height="16" stroke-width="1.5"></iconify-icon></div>`
+                    : `<div class="w-8 h-8 mt-1 rounded-full flex items-center justify-center shrink-0 bg-slate-100 text-slate-600 border border-slate-200/50"><iconify-icon icon="solar:smart-speaker-minimalistic-linear" width="16" height="16" stroke-width="1.5"></iconify-icon></div>`;
+
+                const bubble = isUser
+                    ? `<div class="bg-slate-900 text-white rounded-2xl rounded-tr-sm px-5 py-4 text-sm leading-relaxed shadow-sm font-light">${text.replace(/\n/g, '<br>')}</div>`
+                    : `<div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl rounded-tl-sm px-5 py-4 text-sm text-slate-700 leading-relaxed font-light">${text.replace(/\n/g, '<br>')}</div>`;
+
+                msgWrapper.innerHTML = avatar + bubble;
+                chatWindow.appendChild(msgWrapper);
+
+                // Animate in and scroll
+                requestAnimationFrame(() => {
+                    msgWrapper.classList.remove('opacity-0', 'translate-y-4');
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                });
+            }
+        });
+    </script>
+
+    <!-- Lightweight Interactive WebGL Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const canvas = document.getElementById('webgl-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const geometry = new THREE.PlaneGeometry(2, 2);
+
+        const uniforms = {
+            uTime: { value: 0 },
+            uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+        };
+
+        const material = new THREE.ShaderMaterial({
+            uniforms: uniforms,
+            vertexShader: `
+                void main() { gl_Position = vec4(position, 1.0); }
+            `,
+            fragmentShader: `
+                uniform float uTime;
+                uniform vec2 uResolution;
+                
+                // Light, elegant noise for modern UI background
+                float random(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+                float noise(vec2 p) {
+                    vec2 i = floor(p); vec2 f = fract(p);
+                    vec2 u = f * f * (3.0 - 2.0 * f);
+                    return mix(mix(random(i + vec2(0.0,0.0)), random(i + vec2(1.0,0.0)), u.x),
+                               mix(random(i + vec2(0.0,1.0)), random(i + vec2(1.0,1.0)), u.x), u.y);
+                }
+
+                void main() {
+                    vec2 uv = gl_FragCoord.xy / uResolution.xy;
+                    
+                    // Very slow movement
+                    float t = uTime * 0.1;
+                    
+                    // Soft organic shapes
+                    float n1 = noise(uv * 3.0 + vec2(t, t * 0.5));
+                    float n2 = noise(uv * 2.0 - vec2(t * 0.8, t * 0.3));
+                    
+                    // Base light slate/blue colors matching the theme
+                    vec3 color1 = vec3(0.97, 0.98, 0.98); // #f7f9fa base
+                    vec3 color2 = vec3(0.92, 0.94, 0.96); // Slate 100/200 hint
+                    vec3 color3 = vec3(0.90, 0.94, 0.98); // Subtle blue hint
+                    
+                    float mixVal = smoothstep(0.2, 0.8, n1 * n2);
+                    vec3 finalColor = mix(color1, mix(color2, color3, n2), mixVal);
+                    
+                    // Subtle grain for texture
+                    float grain = random(uv * uTime) * 0.015;
+                    
+                    gl_FragColor = vec4(finalColor - grain, 1.0);
+                }
+            `
+        });
+
+        const mesh = new THREE.Mesh(geometry, material);
+        scene.add(mesh);
+
+        function resize() {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+        }
+        window.addEventListener('resize', resize);
+
+        function animate(time) {
+            uniforms.uTime.value = time * 0.001;
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+    </script>
+
+</body></html>
